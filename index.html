@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f2540">
+<title>Angra Service</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f2540;--navy2:#1a3a5c;--accent:#2e7dcc;--gold:#e8a94a;--surface:#f5f7fa;--surface2:#eef1f6;--border:rgba(15,37,64,0.1);--border2:rgba(15,37,64,0.18);--text:#0f2540;--text2:#4a6080;--text3:#8a9ab0;--green:#1a8c5a;--green-bg:#e8f7ef;--red:#c0392b;--red-bg:#fdecea;--amber:#b06a00;--amber-bg:#fff3e0;--blue-bg:#e8f2fc;--radius:12px;--radius-sm:8px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);min-height:100vh;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+#screen-login{background:var(--navy);align-items:center;justify-content:center;padding:2rem 1.5rem;}
+.login-logo{text-align:center;margin-bottom:2.5rem;}
+.login-logo h1{color:#fff;font-size:24px;font-weight:600;}
+.login-logo p{color:rgba(255,255,255,0.45);font-size:13px;margin-top:4px;}
+.login-card{background:#fff;border-radius:16px;padding:1.5rem;width:100%;max-width:360px;}
+.login-card h2{font-size:16px;font-weight:600;margin-bottom:1.25rem;}
+.field-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;display:block;}
+.field-input{width:100%;padding:11px 14px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);background:#fff;outline:none;transition:border-color 0.15s;margin-bottom:12px;}
+.field-input:focus{border-color:var(--accent);}
+.btn-login{width:100%;padding:13px;background:var(--navy);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;}
+.login-err{font-size:12px;color:var(--red);text-align:center;margin-top:8px;min-height:16px;}
+.login-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:12px;}
+.topbar{background:var(--navy);padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50;}
+.topbar-title{color:#fff;font-size:16px;font-weight:600;flex:1;}
+.topbar-sub{color:rgba(255,255,255,0.45);font-size:11px;display:block;}
+.topbar-avatar{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;cursor:pointer;flex-shrink:0;}
+.tabs-wrap{background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;position:sticky;top:58px;z-index:40;}
+.tabs-wrap::-webkit-scrollbar{display:none;}
+.tabs{display:flex;padding:0 12px;}
+.tab{padding:12px 14px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all 0.15s;}
+.tab.active{color:var(--navy);border-bottom-color:var(--navy);}
+.content{flex:1;padding:16px;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.card{background:#fff;border-radius:var(--radius);border:1px solid var(--border);padding:1rem 1.1rem;margin-bottom:12px;}
+.card-title{font-size:15px;font-weight:600;color:var(--text);}
+.card-sub{font-size:12px;color:var(--text3);margin-top:2px;}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;}
+.badge-green{background:var(--green-bg);color:var(--green);}
+.badge-amber{background:var(--amber-bg);color:var(--amber);}
+.badge-red{background:var(--red-bg);color:var(--red);}
+.badge-blue{background:var(--blue-bg);color:var(--accent);}
+.badge-gray{background:var(--surface2);color:var(--text2);}
+.divider{border:none;border-top:1px solid var(--border);margin:10px 0;}
+.row{display:flex;justify-content:space-between;align-items:center;}
+.lbl{font-size:11px;color:var(--text3);margin-bottom:2px;}
+.val{font-size:13px;color:var(--text);font-weight:500;}
+.prog-wrap{height:5px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:8px;}
+.prog-fill{height:100%;background:var(--navy2);border-radius:4px;}
+.btn{width:100%;padding:12px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;border:1.5px solid var(--border2);background:#fff;color:var(--text);transition:all 0.15s;margin-bottom:8px;}
+.btn:active{transform:scale(0.98);}
+.btn-primary{background:var(--navy);color:#fff;border-color:var(--navy);}
+.btn-sm{width:auto;padding:7px 12px;font-size:12px;margin-bottom:0;}
+.form-group{margin-bottom:12px;}
+.form-group label{display:block;font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:#fff;outline:none;}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent);}
+.form-group textarea{resize:vertical;min-height:70px;}
+.person-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.person-row:last-child{border-bottom:none;}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--accent);flex-shrink:0;}
+.person-name{font-size:13px;font-weight:600;color:var(--text);}
+.person-role{font-size:11px;color:var(--text3);}
+.clock-display{text-align:center;padding:1.5rem 0 1rem;}
+.clock-time{font-family:'DM Mono',monospace;font-size:38px;font-weight:500;color:var(--navy);letter-spacing:-1px;}
+.clock-date{font-size:13px;color:var(--text3);margin-top:4px;}
+.ponto-btns{display:flex;gap:10px;margin-top:12px;}
+.ponto-btn{flex:1;padding:14px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;}
+.btn-entrada{background:var(--green-bg);color:var(--green);}
+.btn-saida{background:var(--red-bg);color:var(--red);}
+.btn-disabled{opacity:0.38;pointer-events:none;}
+.ponto-hist-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.ponto-hist-row:last-child{border-bottom:none;}
+.ponto-day{flex:1;color:var(--text2);}
+.ponto-in{color:var(--green);font-weight:500;font-family:'DM Mono',monospace;font-size:12px;}
+.ponto-out{color:var(--red);font-weight:500;font-family:'DM Mono',monospace;font-size:12px;margin-left:8px;}
+.check-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.check-item:last-child{border-bottom:none;}
+.check-box{width:20px;height:20px;border-radius:5px;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;}
+.check-box.done{background:var(--navy);border-color:var(--navy);}
+.check-box.done::after{content:'✓';font-size:11px;color:#fff;font-weight:700;}
+.check-text{font-size:13px;color:var(--text);}
+.check-text.done{color:var(--text3);text-decoration:line-through;}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+.photo-thumb{background:var(--surface2);border-radius:var(--radius-sm);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--border);font-size:10px;color:var(--text3);gap:4px;overflow:hidden;}
+.photo-add{border:1.5px dashed var(--border2);}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.metric{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center;}
+.metric-val{font-size:26px;font-weight:600;color:var(--navy);}
+.metric-label{font-size:11px;color:var(--text3);margin-top:2px;}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-backdrop.open{display:flex;}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:1.5rem 1.25rem;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;}
+.modal-handle{width:40px;height:4px;background:var(--border2);border-radius:4px;margin:0 auto 1.25rem;}
+.modal-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:1.25rem;}
+.modal-close{float:right;background:none;border:none;font-size:22px;color:var(--text3);cursor:pointer;line-height:1;}
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:500;z-index:300;opacity:0;transition:opacity 0.25s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3);}
+.empty p{font-size:14px;}
+.section-title{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin:16px 0 8px;}
+.section-title:first-child{margin-top:0;}
+</style>
+</head>
+<body>
+
+<div id="screen-login" class="screen active">
+  <div class="login-logo">
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none" style="margin-bottom:12px;display:block;margin-left:auto;margin-right:auto;">
+      <rect width="52" height="52" rx="14" fill="rgba(255,255,255,0.1)"/>
+      <path d="M10 36 L17 22 L23 27 L31 12 L38 24 L43 19" stroke="rgba(255,255,255,0.85)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M8 42 H44" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <h1>Angra Service</h1>
+    <p>Controle de obras navais</p>
+  </div>
+  <div class="login-card">
+    <h2>Entrar no sistema</h2>
+    <label class="field-label">Usuário</label>
+    <input class="field-input" id="login-user" type="text" placeholder="Ex: carlos" autocomplete="off">
+    <label class="field-label">Senha</label>
+    <input class="field-input" id="login-pass" type="password" placeholder="••••••">
+    <button class="btn-login" onclick="doLogin()">Entrar</button>
+    <div class="login-err" id="login-err"></div>
+    <div class="login-hint">Usuários de teste: carlos/1234 (encarregado) · joao/1234 (funcionário)</div>
+  </div>
+</div>
+
+<div id="screen-enc" class="screen">
+  <div class="topbar">
+    <div style="flex:1">
+      <div class="topbar-title">Angra Service</div>
+    </div>
+    <div class="topbar-avatar" id="enc-avatar" title="Sair" onclick="doLogout()">CA</div>
+  </div>
+  <div class="tabs-wrap">
+    <div class="tabs">
+      <div class="tab active" onclick="showEncTab('obras',this)">Obras</div>
+      <div class="tab" onclick="showEncTab('equipe',this)">Equipe</div>
+      <div class="tab" onclick="showEncTab('ponto',this)">Ponto</div>
+      <div class="tab" onclick="showEncTab('galeria',this)">Galeria</div>
+      <div class="tab" onclick="showEncTab('ocorrencias',this)">Ocorrências</div>
+    </div>
+  </div>
+  <div class="content">
+    <div id="enc-obras" class="tab-panel active">
+      <div id="obras-list"></div>
+      <button class="btn btn-primary" onclick="openModal('modal-nova-obra')">+ Nova obra</button>
+    </div>
+    <div id="enc-equipe" class="tab-panel">
+      <div class="card" id="equipe-list"></div>
+      <button class="btn btn-primary" onclick="openModal('modal-novo-func')">+ Novo funcionário</button>
+    </div>
+    <div id="enc-ponto" class="tab-panel">
+      <div class="metrics" id="ponto-metrics"></div>
+      <div class="section-title">Registros de hoje</div>
+      <div class="card" id="ponto-hoje-list"></div>
+    </div>
+    <div id="enc-galeria" class="tab-panel">
+      <div id="galeria-list"></div>
+    </div>
+    <div id="enc-ocorrencias" class="tab-panel">
+      <div class="section-title">Registrar ocorrência</div>
+      <div class="card">
+        <div class="form-group"><label>Funcionário</label><select id="ocorr-func"><option value="">Selecione...</option></select></div>
+        <div class="form-group"><label>Tipo</label>
+          <select id="ocorr-tipo"><option value="">Selecione...</option><option>Falta</option><option>Atestado</option><option>Atraso</option><option>Remanejado</option></select>
+        </div>
+        <div class="form-group"><label>Observação</label><textarea id="ocorr-obs" placeholder="Detalhes..."></textarea></div>
+        <button class="btn btn-primary" onclick="salvarOcorrencia()">Registrar</button>
+      </div>
+      <div class="section-title">Histórico</div>
+      <div id="ocorr-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-func" class="screen">
+  <div class="topbar">
+    <div style="flex:1">
+      <div class="topbar-title" id="func-nome-topbar">Olá!</div>
+      <span class="topbar-sub" id="func-obra-topbar">—</span>
+    </div>
+    <div class="topbar-avatar" id="func-avatar" title="Sair" onclick="doLogout()">JO</div>
+  </div>
+  <div class="tabs-wrap">
+    <div class="tabs">
+      <div class="tab active" onclick="showFuncTab('ponto',this)">Meu ponto</div>
+      <div class="tab" onclick="showFuncTab('tarefas',this)">Tarefas</div>
+      <div class="tab" onclick="showFuncTab('fotos',this)">Fotos</div>
+    </div>
+  </div>
+  <div class="content">
+    <div id="func-ponto" class="tab-panel active">
+      <div class="card">
+        <div class="clock-display">
+          <div class="clock-time" id="func-clock">--:--:--</div>
+          <div class="clock-date" id="func-date"></div>
+        </div>
+        <div class="ponto-btns">
+          <button class="ponto-btn btn-entrada" id="btn-entrada" onclick="baterPonto('entrada')">Bater entrada</button>
+          <button class="ponto-btn btn-saida btn-disabled" id="btn-saida" onclick="baterPonto('saida')">Bater saída</button>
+        </div>
+      </div>
+      <div class="section-title">Histórico</div>
+      <div class="card" id="func-hist-ponto"></div>
+    </div>
+    <div id="func-tarefas" class="tab-panel"><div id="func-tarefas-lista"></div></div>
+    <div id="func-fotos" class="tab-panel">
+      <div class="card">
+        <p style="font-size:12px;color:var(--text2);margin-bottom:10px;font-weight:500;">Enviar foto da etapa</p>
+        <div class="form-group"><label>Etapa</label>
+          <select id="foto-etapa"><option>Antes do serviço</option><option>Preparação / lixamento</option><option>Primer aplicado</option><option>Demão 1</option><option>Demão 2</option><option>Revisão final</option><option>Depois do serviço</option></select>
+        </div>
+        <div class="form-group"><label>Foto</label><input type="file" id="foto-file" accept="image/*" capture="environment" style="font-size:13px;padding:6px 0;"></div>
+        <div class="form-group"><label>Observação (opcional)</label><input type="text" id="foto-obs" placeholder="Ex: primer no boreste"></div>
+        <button class="btn btn-primary" onclick="enviarFoto()">Enviar foto</button>
+      </div>
+      <div class="section-title">Minhas fotos</div>
+      <div id="func-fotos-lista"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAIS -->
+<div class="modal-backdrop" id="modal-nova-obra">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nova obra <button class="modal-close" onclick="closeModal('modal-nova-obra')">×</button></div>
+    <div class="form-group"><label>Nome da embarcação *</label><input type="text" id="obra-nome" placeholder="Ex: Lancha Azimut 38'"></div>
+    <div class="form-group"><label>Cliente</label><input type="text" id="obra-cliente" placeholder="Nome do cliente"></div>
+    <div class="form-group"><label>Tipo de serviço *</label><input type="text" id="obra-servico" placeholder="Ex: Pintura fundo + costado"></div>
+    <div class="form-group"><label>Responsável</label><select id="obra-resp"><option value="">Selecione...</option></select></div>
+    <div class="form-group"><label>Data de início</label><input type="date" id="obra-inicio"></div>
+    <div class="form-group"><label>Prazo de entrega</label><input type="date" id="obra-prazo"></div>
+    <button class="btn btn-primary" onclick="salvarObra()">Criar obra</button>
+    <button class="btn" onclick="closeModal('modal-nova-obra')">Cancelar</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-novo-func">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Novo funcionário <button class="modal-close" onclick="closeModal('modal-novo-func')">×</button></div>
+    <div class="form-group"><label>Nome completo *</label><input type="text" id="func-nome-input" placeholder="Nome completo"></div>
+    <div class="form-group"><label>Função</label>
+      <select id="func-funcao"><option>Encarregado</option><option>Pintor</option><option>Meio oficial</option><option>Ajudante</option><option>Polidor</option></select>
+    </div>
+    <div class="form-group"><label>Usuário (login) *</label><input type="text" id="func-usuario" placeholder="Ex: joao" autocomplete="off"></div>
+    <div class="form-group"><label>Senha *</label><input type="password" id="func-senha" placeholder="Senha de acesso"></div>
+    <div class="form-group"><label>Perfil</label>
+      <select id="func-role"><option value="func">Funcionário</option><option value="enc">Encarregado</option></select>
+    </div>
+    <div class="form-group"><label>Obra atual</label><select id="func-obra-sel"><option value="">Sem obra</option></select></div>
+    <button class="btn btn-primary" onclick="salvarFuncionario()">Cadastrar</button>
+    <button class="btn" onclick="closeModal('modal-novo-func')">Cancelar</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-obra-detalhe">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="modal-obra-content"></div>
+    <button class="btn" onclick="closeModal('modal-obra-detalhe')" style="margin-top:4px;">Fechar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SK='angra_v2';
+function load(){try{const s=localStorage.getItem(SK);return s?JSON.parse(s):null;}catch(e){return null;}}
+function save(){localStorage.setItem(SK,JSON.stringify(st));}
+
+const DEF={
+  users:[
+    {id:'u1',nome:'Carlos Andrade',funcao:'Encarregado',usuario:'carlos',senha:'1234',role:'enc',obra:'o1'},
+    {id:'u2',nome:'João Oliveira',funcao:'Pintor',usuario:'joao',senha:'1234',role:'func',obra:'o2'},
+    {id:'u3',nome:'Pedro Souza',funcao:'Meio oficial',usuario:'pedro',senha:'1234',role:'func',obra:'o1'},
+    {id:'u4',nome:'Lucas Meira',funcao:'Ajudante',usuario:'lucas',senha:'1234',role:'func',obra:'o1'},
+  ],
+  obras:[
+    {id:'o1',nome:"Lancha Azimut 38'",cliente:'Roberto Lima',servico:'Pintura fundo + costado',resp:'u1',inicio:'2026-03-15',prazo:'2026-03-28',status:'Em andamento',progresso:65},
+    {id:'o2',nome:"Veleiro Beneteau 42'",cliente:'Marina Verolme',servico:'Polimento + refit',resp:'u2',inicio:'2026-03-18',prazo:'2026-04-05',status:'Aguard. material',progresso:30},
+  ],
+  pontos:[
+    {id:'p1',userId:'u1',data:'2026-03-21',entrada:'07:52',saida:'17:10'},
+    {id:'p2',userId:'u2',data:'2026-03-21',entrada:'08:05',saida:'17:20'},
+    {id:'p3',userId:'u1',data:'2026-03-20',entrada:'07:58',saida:'17:05'},
+  ],
+  tarefas:[
+    {id:'t1',obraId:'o1',texto:'Lavagem com lavadora de alta pressão',done:true},
+    {id:'t2',obraId:'o1',texto:'Lixamento completo do fundo',done:true},
+    {id:'t3',obraId:'o1',texto:'Limpeza final antes do primer',done:true},
+    {id:'t4',obraId:'o1',texto:'Aplicação do primer',done:false},
+    {id:'t5',obraId:'o1',texto:'Demão 1 — anti-incrustante',done:false},
+    {id:'t6',obraId:'o1',texto:'Demão 2 — anti-incrustante',done:false},
+    {id:'t7',obraId:'o2',texto:'Avaliação geral do estado',done:true},
+    {id:'t8',obraId:'o2',texto:'Polimento do costado',done:false},
+    {id:'t9',obraId:'o2',texto:'Refit da cabine',done:false},
+  ],
+  fotos:[
+    {id:'f1',obraId:'o1',userId:'u1',etapa:'Antes do serviço',obs:'Estado inicial',data:'2026-03-15',dataUrl:null},
+    {id:'f2',obraId:'o1',userId:'u1',etapa:'Preparação / lixamento',obs:'Lixamento completo',data:'2026-03-17',dataUrl:null},
+  ],
+  ocorrencias:[
+    {id:'oc1',userId:'u3',tipo:'Falta',obs:'Sem justificativa',data:'2026-03-23'},
+    {id:'oc2',userId:'u4',tipo:'Remanejado',obs:'Transferido temporariamente',data:'2026-03-22'},
+  ],
+  currentUser:null
+};
+
+let st=load()||JSON.parse(JSON.stringify(DEF));
+
+function uid(){return 'id'+Date.now()+Math.random().toString(36).slice(2,5);}
+function today(){return new Date().toISOString().slice(0,10);}
+function nowTime(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function fmtD(d){if(!d)return'—';const[y,m,dd]=d.split('-');return`${dd}/${m}/${y}`;}
+function getU(id){return st.users.find(u=>u.id===id);}
+function getO(id){return st.obras.find(o=>o.id===id);}
+function ini(n){return n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();}
+function sbadge(s){const m={'Em andamento':'badge-green','Aguard. material':'badge-amber','Parado':'badge-red','Finalizado':'badge-gray'};return`<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);}
+
+// LOGIN
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim().toLowerCase();
+  const p=document.getElementById('login-pass').value;
+  const f=st.users.find(x=>x.usuario.toLowerCase()===u&&x.senha===p);
+  if(!f){document.getElementById('login-err').textContent='Usuário ou senha incorretos.';return;}
+  st.currentUser=f.id;save();
+  f.role==='enc'?showEnc():showFunc();
+}
+document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+function doLogout(){st.currentUser=null;save();showS('screen-login');document.getElementById('login-user').value='';document.getElementById('login-pass').value='';document.getElementById('login-err').textContent='';}
+
+function showS(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function showEnc(){
+  showS('screen-enc');
+  const u=getU(st.currentUser);
+  document.getElementById('enc-avatar').textContent=ini(u.nome);
+  rObras();rEquipe();rPontoEnc();rGaleria();rOcorr();
+}
+
+function showFunc(){
+  const u=getU(st.currentUser);
+  showS('screen-func');
+  document.getElementById('func-nome-topbar').textContent='Olá, '+u.nome.split(' ')[0]+'!';
+  document.getElementById('func-avatar').textContent=ini(u.nome);
+  const ob=u.obra?getO(u.obra):null;
+  document.getElementById('func-obra-topbar').textContent=ob?ob.nome:'Sem obra atribuída';
+  rPontoFunc();rTarefas();rFotosFunc();startClock();
+}
+
+window.addEventListener('load',()=>{
+  if(st.currentUser){const u=getU(st.currentUser);if(u){u.role==='enc'?showEnc():showFunc();}}
+});
+
+function showEncTab(name,el){
+  document.querySelectorAll('#screen-enc .tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#screen-enc .tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('enc-'+name).classList.add('active');
+  el.classList.add('active');
+}
+function showFuncTab(name,el){
+  document.querySelectorAll('#screen-func .tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#screen-func .tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('func-'+name).classList.add('active');
+  el.classList.add('active');
+}
+
+// OBRAS
+function rObras(){
+  const el=document.getElementById('obras-list');
+  if(!st.obras.length){el.innerHTML='<div class="empty"><p>Nenhuma obra.</p></div>';return;}
+  el.innerHTML=st.obras.map(o=>{
+    const r=getU(o.resp);
+    return`<div class="card" onclick="abrirObra('${o.id}')" style="cursor:pointer;">
+      <div class="row" style="margin-bottom:8px;"><div><div class="card-title">${o.nome}</div><div class="card-sub">${o.cliente||''}</div></div>${sbadge(o.status)}</div>
+      <div class="divider"></div>
+      <div class="row"><div><div class="lbl">Serviço</div><div class="val">${o.servico}</div></div><div style="text-align:right"><div class="lbl">Responsável</div><div class="val">${r?r.nome.split(' ')[0]:'—'}</div></div></div>
+      <div class="row" style="margin-top:8px;"><div><div class="lbl">Prazo</div><div class="val">${fmtD(o.prazo)}</div></div><div style="text-align:right"><div class="lbl">Progresso</div><div class="val">${o.progresso}%</div></div></div>
+      <div class="prog-wrap"><div class="prog-fill" style="width:${o.progresso}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function abrirObra(id){
+  const o=getO(id);const r=getU(o.resp);
+  const tar=st.tarefas.filter(t=>t.obraId===id);
+  const fts=st.fotos.filter(f=>f.obraId===id);
+  const done=tar.filter(t=>t.done).length;
+  document.getElementById('modal-obra-content').innerHTML=`
+    <div class="modal-title">${o.nome} <button class="modal-close" onclick="closeModal('modal-obra-detalhe')">×</button></div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="row"><div class="lbl">Status</div>${sbadge(o.status)}</div><div class="divider"></div>
+      <div class="row"><div class="lbl">Cliente</div><div class="val">${o.cliente||'—'}</div></div><div class="divider"></div>
+      <div class="row"><div class="lbl">Serviço</div><div class="val">${o.servico}</div></div><div class="divider"></div>
+      <div class="row"><div class="lbl">Responsável</div><div class="val">${r?r.nome:'—'}</div></div><div class="divider"></div>
+      <div class="row"><div class="lbl">Prazo</div><div class="val">${fmtD(o.prazo)}</div></div><div class="divider"></div>
+      <div class="lbl" style="margin-bottom:4px;">Progresso — ${o.progresso}%</div>
+      <input type="range" min="0" max="100" step="5" value="${o.progresso}" oninput="updProg('${id}',this.value)" style="width:100%;margin-bottom:4px;">
+    </div>
+    <div class="section-title">Status rápido</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      ${['Em andamento','Aguard. material','Parado','Finalizado'].map(s=>`<button class="btn btn-sm" onclick="updStatus('${id}','${s}')">${s}</button>`).join('')}
+    </div>
+    <div class="section-title">Checklist (${done}/${tar.length})</div>
+    <div class="card" style="margin-bottom:10px;">
+      ${tar.length?tar.map(t=>`<div class="check-item" onclick="togTarEnc('${t.id}','${id}')"><div class="check-box ${t.done?'done':''}"></div><span class="check-text ${t.done?'done':''}">${t.texto}</span></div>`).join(''):'<p style="font-size:13px;color:var(--text3);">Sem tarefas.</p>'}
+    </div>
+    <div class="section-title">Fotos (${fts.length})</div>
+    <div class="photo-grid">${fts.map(f=>`<div class="photo-thumb">${f.dataUrl?`<img src="${f.dataUrl}" style="width:100%;height:100%;object-fit:cover;">`:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>'}<span>${f.etapa.slice(0,12)}</span></div>`).join('')}</div>
+  `;
+  openModal('modal-obra-detalhe');
+}
+
+function togTarEnc(tid,obraId){const t=st.tarefas.find(x=>x.id===tid);if(t){t.done=!t.done;save();abrirObra(obraId);rObras();}}
+function updStatus(id,s){const o=getO(id);if(o){o.status=s;save();abrirObra(id);rObras();toast('Status: '+s);}}
+function updProg(id,v){const o=getO(id);if(o){o.progresso=parseInt(v);save();rObras();}}
+
+function salvarObra(){
+  const nome=document.getElementById('obra-nome').value.trim();
+  const servico=document.getElementById('obra-servico').value.trim();
+  if(!nome||!servico){toast('Preencha nome e serviço.');return;}
+  st.obras.push({id:uid(),nome,cliente:document.getElementById('obra-cliente').value.trim(),servico,resp:document.getElementById('obra-resp').value,inicio:document.getElementById('obra-inicio').value,prazo:document.getElementById('obra-prazo').value,status:'Em andamento',progresso:0});
+  save();closeModal('modal-nova-obra');rObras();toast('Obra criada!');
+  ['obra-nome','obra-cliente','obra-servico'].forEach(id=>document.getElementById(id).value='');
+}
+
+// EQUIPE
+function rEquipe(){
+  const hoje=today();
+  document.getElementById('equipe-list').innerHTML=st.users.map(u=>{
+    const oc=st.ocorrencias.find(o=>o.userId===u.id&&o.data===hoje);
+    const pt=st.pontos.find(p=>p.userId===u.id&&p.data===hoje);
+    let badge='<span class="badge badge-gray">Sem registro</span>';
+    if(oc){if(oc.tipo==='Falta')badge='<span class="badge badge-red">Faltou</span>';else if(oc.tipo==='Remanejado')badge='<span class="badge badge-blue">Remanejado</span>';else badge=`<span class="badge badge-amber">${oc.tipo}</span>`;}
+    else if(pt)badge='<span class="badge badge-green">Presente</span>';
+    const ob=u.obra?getO(u.obra):null;
+    return`<div class="person-row"><div class="avatar">${ini(u.nome)}</div><div style="flex:1"><div class="person-name">${u.nome}</div><div class="person-role">${u.funcao}${ob?' · '+ob.nome.split("'")[0]:''}</div></div>${badge}</div>`;
+  }).join('');
+  // populate selects
+  const opts='<option value="">Selecione...</option>'+st.users.map(u=>`<option value="${u.id}">${u.nome}</option>`).join('');
+  document.getElementById('ocorr-func').innerHTML=opts;
+  document.getElementById('obra-resp').innerHTML='<option value="">Selecione...</option>'+st.users.map(u=>`<option value="${u.id}">${u.nome}</option>`).join('');
+  document.getElementById('func-obra-sel').innerHTML='<option value="">Sem obra</option>'+st.obras.map(o=>`<option value="${o.id}">${o.nome}</option>`).join('');
+}
+
+function salvarFuncionario(){
+  const nome=document.getElementById('func-nome-input').value.trim();
+  const usuario=document.getElementById('func-usuario').value.trim().toLowerCase();
+  const senha=document.getElementById('func-senha').value;
+  if(!nome||!usuario||!senha){toast('Preencha os campos obrigatórios.');return;}
+  if(st.users.find(u=>u.usuario===usuario)){toast('Usuário já existe.');return;}
+  st.users.push({id:uid(),nome,funcao:document.getElementById('func-funcao').value,usuario,senha,role:document.getElementById('func-role').value,obra:document.getElementById('func-obra-sel').value});
+  save();closeModal('modal-novo-func');rEquipe();toast('Funcionário cadastrado!');
+  ['func-nome-input','func-usuario','func-senha'].forEach(id=>document.getElementById(id).value='');
+}
+
+// PONTO ENC
+function rPontoEnc(){
+  const hoje=today();
+  const ph=st.pontos.filter(p=>p.data===hoje);
+  const fl=st.ocorrencias.filter(o=>o.data===hoje&&o.tipo==='Falta').length;
+  document.getElementById('ponto-metrics').innerHTML=`
+    <div class="metric"><div class="metric-val" style="color:var(--green)">${ph.length}</div><div class="metric-label">Presentes</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--red)">${fl}</div><div class="metric-label">Faltas</div></div>
+    <div class="metric"><div class="metric-val">${st.users.length}</div><div class="metric-label">Total equipe</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--amber)">${Math.max(0,st.users.length-ph.length-fl)}</div><div class="metric-label">Sem registro</div></div>`;
+  document.getElementById('ponto-hoje-list').innerHTML=st.users.map(u=>{
+    const p=st.pontos.find(x=>x.userId===u.id&&x.data===hoje);
+    const oc=st.ocorrencias.find(o=>o.userId===u.id&&o.data===hoje&&o.tipo==='Falta');
+    let s=oc?'<span class="badge badge-red">Faltou</span>':p?`<span class="ponto-in">${p.entrada}</span>${p.saida?`<span class="ponto-out">${p.saida}</span>`:'<span style="font-size:11px;color:var(--text3);margin-left:6px;">em andamento</span>'}`:'<span style="font-size:12px;color:var(--text3);">Sem reg.</span>';
+    return`<div class="ponto-hist-row"><div class="avatar" style="width:28px;height:28px;font-size:10px;">${ini(u.nome)}</div><div class="ponto-day">${u.nome.split(' ')[0]}</div>${s}</div>`;
+  }).join('');
+}
+
+// GALERIA
+function rGaleria(){
+  const el=document.getElementById('galeria-list');
+  if(!st.obras.length){el.innerHTML='<div class="empty"><p>Nenhuma obra.</p></div>';return;}
+  el.innerHTML=st.obras.map(o=>{
+    const fts=st.fotos.filter(f=>f.obraId===o.id);
+    return`<div class="card"><div class="row" style="margin-bottom:8px;"><div class="val">${o.nome}</div><span class="badge badge-blue">${fts.length} foto${fts.length!==1?'s':''}</span></div>
+    ${fts.length?`<div class="photo-grid">${fts.map(f=>`<div class="photo-thumb">${f.dataUrl?`<img src="${f.dataUrl}" style="width:100%;height:100%;object-fit:cover;">`:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>'}<span>${f.etapa.slice(0,12)}</span></div>`).join('')}</div>`:'<p style="font-size:13px;color:var(--text3);">Sem fotos ainda.</p>'}
+    </div>`;
+  }).join('');
+}
+
+// OCORRÊNCIAS
+function rOcorr(){
+  const el=document.getElementById('ocorr-list');
+  const s=[...st.ocorrencias].reverse();
+  if(!s.length){el.innerHTML='<div class="empty"><p>Nenhuma ocorrência.</p></div>';return;}
+  const bcls={Falta:'badge-red',Remanejado:'badge-blue',Atestado:'badge-amber',Atraso:'badge-amber'};
+  el.innerHTML=s.map(o=>{
+    const u=getU(o.userId);
+    return`<div class="card"><div class="row"><div class="val">${u?u.nome:'—'}</div><span class="badge ${bcls[o.tipo]||'badge-gray'}">${o.tipo}</span></div><div style="font-size:12px;color:var(--text3);margin-top:4px;">${fmtD(o.data)}${o.obs?' · '+o.obs:''}</div></div>`;
+  }).join('');
+}
+
+function salvarOcorrencia(){
+  const userId=document.getElementById('ocorr-func').value;
+  const tipo=document.getElementById('ocorr-tipo').value;
+  if(!userId||!tipo){toast('Selecione funcionário e tipo.');return;}
+  st.ocorrencias.push({id:uid(),userId,tipo,obs:document.getElementById('ocorr-obs').value,data:today()});
+  save();rOcorr();rEquipe();rPontoEnc();toast('Ocorrência registrada!');
+  document.getElementById('ocorr-func').value='';document.getElementById('ocorr-tipo').value='';document.getElementById('ocorr-obs').value='';
+}
+
+// PONTO FUNC
+let clkInt;
+function startClock(){
+  if(clkInt)clearInterval(clkInt);
+  const upd=()=>{const d=new Date();const el=document.getElementById('func-clock');if(el)el.textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');};
+  upd();clkInt=setInterval(upd,1000);
+  const d=new Date();
+  const dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const mes=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const el=document.getElementById('func-date');
+  if(el)el.textContent=`${dias[d.getDay()]}, ${d.getDate()} de ${mes[d.getMonth()]} de ${d.getFullYear()}`;
+}
+
+function baterPonto(tipo){
+  const uid2=st.currentUser;const hoje=today();const hora=nowTime();
+  if(tipo==='entrada'){
+    if(st.pontos.find(p=>p.userId===uid2&&p.data===hoje)){toast('Entrada já registrada.');return;}
+    st.pontos.push({id:uid(),userId:uid2,data:hoje,entrada:hora,saida:''});
+    document.getElementById('btn-entrada').textContent='Entrada: '+hora;
+    document.getElementById('btn-entrada').classList.add('btn-disabled');
+    document.getElementById('btn-saida').classList.remove('btn-disabled');
+    toast('Entrada: '+hora);
+  }else{
+    const p=st.pontos.find(x=>x.userId===uid2&&x.data===hoje);
+    if(!p){toast('Registre a entrada primeiro.');return;}
+    if(p.saida){toast('Saída já registrada.');return;}
+    p.saida=hora;
+    document.getElementById('btn-saida').textContent='Saída: '+hora;
+    document.getElementById('btn-saida').classList.add('btn-disabled');
+    toast('Saída: '+hora);
+  }
+  save();rPontoFunc();
+}
+
+function rPontoFunc(){
+  const uid2=st.currentUser;const hoje=today();
+  const ph=st.pontos.find(p=>p.userId===uid2&&p.data===hoje);
+  if(ph){
+    if(ph.entrada){document.getElementById('btn-entrada').textContent='Entrada: '+ph.entrada;document.getElementById('btn-entrada').classList.add('btn-disabled');document.getElementById('btn-saida').classList.remove('btn-disabled');}
+    if(ph.saida){document.getElementById('btn-saida').textContent='Saída: '+ph.saida;document.getElementById('btn-saida').classList.add('btn-disabled');}
+  }
+  const hist=st.pontos.filter(p=>p.userId===uid2).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,7);
+  document.getElementById('func-hist-ponto').innerHTML=hist.length?hist.map(p=>`<div class="ponto-hist-row"><div class="ponto-day">${fmtD(p.data)}</div><span class="ponto-in">${p.entrada||'—'}</span><span class="ponto-out">${p.saida||'—'}</span></div>`).join(''):'<p style="font-size:13px;color:var(--text3);">Nenhum registro.</p>';
+}
+
+// TAREFAS FUNC
+function rTarefas(){
+  const u=getU(st.currentUser);const ob=u.obra?getO(u.obra):null;
+  const el=document.getElementById('func-tarefas-lista');
+  if(!ob){el.innerHTML='<div class="empty"><p>Sem obra atribuída.</p></div>';return;}
+  const tar=st.tarefas.filter(t=>t.obraId===ob.id);
+  el.innerHTML=`<div class="section-title">${ob.nome}</div><div class="card">${tar.length?tar.map(t=>`<div class="check-item" onclick="togTarFunc('${t.id}')"><div class="check-box ${t.done?'done':''}"></div><span class="check-text ${t.done?'done':''}">${t.texto}</span></div>`).join(''):'<p style="font-size:13px;color:var(--text3);">Nenhuma tarefa.</p>'}</div>`;
+}
+
+function togTarFunc(tid){const t=st.tarefas.find(x=>x.id===tid);if(t){t.done=!t.done;save();rTarefas();toast(t.done?'Concluída!':'Desmarcada.');}}
+
+// FOTOS FUNC
+function enviarFoto(){
+  const u=getU(st.currentUser);
+  if(!u.obra){toast('Sem obra atribuída.');return;}
+  const etapa=document.getElementById('foto-etapa').value;
+  const obs=document.getElementById('foto-obs').value;
+  const file=document.getElementById('foto-file').files[0];
+  const salvar=(dataUrl)=>{
+    st.fotos.push({id:uid(),obraId:u.obra,userId:st.currentUser,etapa,obs,data:today(),dataUrl});
+    save();rFotosFunc();rGaleria();toast('Foto enviada!');
+    document.getElementById('foto-obs').value='';document.getElementById('foto-file').value='';
+  };
+  if(file){const r=new FileReader();r.onload=e=>salvar(e.target.result);r.readAsDataURL(file);}
+  else salvar(null);
+}
+
+function rFotosFunc(){
+  const fts=st.fotos.filter(f=>f.userId===st.currentUser);
+  const el=document.getElementById('func-fotos-lista');
+  if(!fts.length){el.innerHTML='<div class="empty"><p>Nenhuma foto enviada.</p></div>';return;}
+  el.innerHTML=`<div class="photo-grid">${fts.map(f=>`<div class="photo-thumb">${f.dataUrl?`<img src="${f.dataUrl}" style="width:100%;height:100%;object-fit:cover;">`:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>'}<span>${f.etapa.slice(0,12)}</span></div>`).join('')}</div>`;
+}
+
+// MODAIS
+function openModal(id){
+  if(id==='modal-nova-obra'){document.getElementById('obra-resp').innerHTML='<option value="">Selecione...</option>'+st.users.map(u=>`<option value="${u.id}">${u.nome}</option>`).join('');}
+  if(id==='modal-novo-func'){document.getElementById('func-obra-sel').innerHTML='<option value="">Sem obra</option>'+st.obras.map(o=>`<option value="${o.id}">${o.nome}</option>`).join('');}
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-backdrop').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
+</script>
+</body>
+</html>
